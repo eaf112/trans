@@ -1,0 +1,1020 @@
+local env = (type(getgenv) == "function" and getgenv()) or _G
+if game.GameId ~= 10777464027 then
+	warn("이 번역 스크립트는 현재 확인한 체험 전용입니다.")
+	return
+end
+
+local players = game:GetService("Players")
+local player = players.LocalPlayer
+local root = player and player:WaitForChild("PlayerGui", 10)
+if not root then
+	warn("PlayerGui를 찾지 못했습니다.")
+	return
+end
+
+local previous = env.KoreanGameTranslation
+if type(previous) == "table" and type(previous.Stop) == "function" then
+	previous.Stop(true)
+end
+
+local dictionary = {
+	["+ transfigured humans"] = "+ 개조 인간",
+	["a blade that cuts the soul itself."] = "영혼 자체를 베는 칼.",
+	["f  x slash"] = "F  X자 베기",
+	["a crowd to clear"] = "적 무리 정리",
+	["a few more dummies"] = "허수아비 추가",
+	["a long polearm. the spearhead cuts deep, the shaft staggers: keep them at the end of it."] = "긴 장병기. 창날은 깊게 찌르고 자루는 적을 비틀거리게 합니다. 거리를 유지하세요.",
+	["a walled compound and wooden houses deep in the pines, with a stream"] = "소나무 숲 깊숙한 곳의 담장과 목조 주택, 시냇물",
+	["<   cycle   >"] = "<   전환   >",
+	["cycle"] = "전환",
+	["all characters"] = "모든 캐릭터",
+	["all drops & chances  >"] = "전체 전리품 및 확률  >",
+	["beat act 1 first"] = "먼저 1장을 완료하세요",
+	["best friend"] = "절친",
+	["blood edge"] = "혈인",
+	["blue"] = "창",
+	["blue chest"] = "파란 상자",
+	["body repel"] = "다중혼 발체",
+	["boss  patchwork"] = "보스  패치워크",
+	["boss  the relic eater"] = "보스  유물 포식자",
+	["boss drop"] = "보스 전리품",
+	["buy"] = "구매",
+	["buy with robux"] = "Robux로 구매",
+	["back to full health"] = "체력 완전 회복",
+	["background music"] = "배경 음악",
+	["big, tough, glowing"] = "크고 튼튼한 발광 개체",
+	["blades of hardened blood. drawn, they replace your whole kit: z x c v become their four skills."] = "피를 굳혀 만든 칼날. 장착하면 Z X C V가 전용 기술 4개로 바뀝니다.",
+	["blood"] = "피",
+	["blood daggers"] = "혈액 단검",
+	["blunt wrapped blade. its 7:3 ratio turns any blow into a critical one."] = "천으로 감싼 둔한 칼날. 7:3 비율로 타격을 치명타로 바꿉니다.",
+	["f  ratio cleave"] = "F  십획 베기",
+	["h  overtime breaker"] = "H  시간외 파쇄",
+	["button size"] = "버튼 크기",
+	["carnage"] = "대학살",
+	["chain whip"] = "사슬 채찍",
+	["chaos"] = "혼돈",
+	["character"] = "캐릭터",
+	["claim"] = "받기",
+	["clear npcs"] = "NPC 모두 제거",
+	["cleave"] = "팔",
+	["barrage"] = "연속 공격",
+	["codes"] = "코드",
+	["coins"] = "코인",
+	["collapse"] = "붕괴",
+	["coming soon"] = "준비 중",
+	["coming soon."] = "곧 공개됩니다.",
+	["cursed energy colours"] = "주력 색상",
+	["cursed king"] = "저주의 왕",
+	["cursed shrine"] = "복마어주자",
+	["cursed speech"] = "주언",
+	["challenge list"] = "도전 과제 목록",
+	["crosshair"] = "조준점",
+	["cursed speech megaphone"] = "주언 확성기",
+	["daily login"] = "일일 접속",
+	["dash"] = "대시",
+	["dismantle"] = "해",
+	["doctor choso"] = "의사 쵸소",
+	["donate"] = "후원",
+	["donated"] = "후원 금액",
+	["down into the sewers under the school: his transfigured humans, a worm on your heels, and mahito himself."] = "학교 아래 하수도로 내려가 개조 인간과 쫓아오는 벌레, 마히토를 상대하세요.",
+	["drop everyone at once"] = "모두 한 번에 쓰러뜨리기",
+	["dummies that fight back"] = "반격하는 허수아비",
+	["easy"] = "쉬움",
+	["ember insects"] = "화력충",
+	["empty"] = "비어 있음",
+	["enter code"] = "코드 입력",
+	["enter raid"] = "레이드 입장",
+	["epic"] = "영웅",
+	["equipped"] = "장착 중",
+	["effects volume"] = "효과음 음량",
+	["every donation goes on the donated leaderboard in top 10. thank you!"] = "후원 금액은 상위 10명 메뉴의 후원 순위에 반영됩니다. 감사합니다!",
+	["everyone ragdolls"] = "모두 힘없이 쓰러집니다",
+	["everyone who has ever played  •  updates every couple of minutes"] = "전체 이용자 기준  •  몇 분마다 갱신",
+	["everything drifts"] = "모든 것이 떠다닙니다",
+	["feather mirage"] = "깃털 환영",
+	["fists"] = "주먹",
+	["flame arrow"] = "화염 화살",
+	["flip cleave"] = "회전 베기",
+	["flowing red scale"] = "적린약동",
+	["free"] = "무료",
+	["free in group"] = "그룹 가입 시 무료",
+	["freeze npcs"] = "NPC 정지",
+	["field of view"] = "시야각",
+	["fight through the flooded prison, wave after wave, to the curse that swallowed a finger."] = "물에 잠긴 교도소에서 밀려오는 적을 뚫고 손가락을 삼킨 저주에게 도달하세요.",
+	["floaty ragdolls"] = "쓰러진 몸이 둥둥 떠다닙니다",
+	["follow the game for new codes!"] = "게임을 팔로우하고 새 코드를 확인하세요!",
+	["game passes"] = "게임 패스",
+	["get vip"] = "VIP 구매",
+	["gifts"] = "선물",
+	["god mode"] = "무적 모드",
+	["grab"] = "잡기",
+	["grey chest"] = "회색 상자",
+	["got a code? type it in for free coins."] = "코드를 입력하고 무료 코인을 받으세요.",
+	["hakari 100%"] = "하카리 100%",
+	["hand drill"] = "손 드릴",
+	["hard"] = "어려움",
+	["haymaker"] = "강타",
+	["heal me"] = "체력 회복",
+	["heian sukuna"] = "헤이안 스쿠나",
+	["hide"] = "숨기기",
+	["hold"] = "길게 누르기",
+	["hollow purple"] = "허식 자",
+	["hothead"] = "다혈질",
+	["hide all ui"] = "모든 UI 숨기기",
+	["ice servant"] = "얼음 시종",
+	["idle death gamble"] = "좌살박도",
+	["infinite void"] = "무량공처",
+	["infinity"] = "무하한",
+	["inverted spear of heaven"] = "천역모",
+	["join group"] = "그룹 가입",
+	["jujutsu"] = "주술",
+	["join infinite void interactive:"] = "Infinite Void Interactive 그룹 가입:",
+	["join the group"] = "그룹 가입",
+	["just your hands and techniques."] = "맨손과 술식만 사용합니다.",
+	["kamutoke"] = "카무토케",
+	["kick"] = "발차기",
+	["kill all"] = "모두 처치",
+	["kills"] = "처치 수",
+	["king nanami"] = "왕 나나미",
+	["knock everyone down"] = "모두 넘어뜨리기",
+	["key list"] = "단축키 목록",
+	["large donation"] = "큰 후원",
+	["largest donation"] = "최고 후원",
+	["launch everyone"] = "모두 날려 보내기",
+	["level rewards"] = "레벨 보상",
+	["lmb   punch"] = "LMB   주먹 공격",
+	["grab (hold)"] = "잡기 (길게 누르기)",
+	["e   kick"] = "E   발차기",
+	["q   dash"] = "Q   대시",
+	["shift   sprint"] = "Shift   달리기",
+	["q / e   pull / push while grabbing"] = "Q / E   잡은 상태에서 당기기 / 밀기",
+	["f   throw"] = "F   던지기",
+	["z   cleave (hold for a barrage)"] = "Z   팔 (길게 누르면 연속 공격)",
+	["x   dismantle (aim at someone)"] = "X   해 (대상을 조준)",
+	["c  v   abilities"] = "C  V   기술",
+	["t   flip cleave (aim at someone)"] = "T   회전 베기 (대상을 조준)",
+	["g   spiderweb"] = "G   거미줄",
+	["r   reset everything"] = "R   전체 초기화",
+	["p   photo mode"] = "P   사진 모드",
+	["j / n   gifts / tools"] = "J / N   선물 / 도구",
+	["m   menu"] = "M   메뉴",
+	["locked"] = "잠김",
+	["low gravity"] = "저중력",
+	["low graphics"] = "낮은 그래픽",
+	["manga"] = "만화",
+	["manga choso"] = "만화 쵸소",
+	["manga mahito"] = "만화 마히토",
+	["manga nanami"] = "만화 나나미",
+	["manipulator"] = "변형자",
+	["ink techniques"] = "잉크 술식",
+	["map"] = "지도",
+	["medium"] = "보통",
+	["medium donation"] = "중간 후원",
+	["menu"] = "메뉴",
+	["mess with the world"] = "세상 바꾸기",
+	["missions"] = "임무",
+	["murder of crows"] = "까마귀 떼",
+	["murderous descent"] = "살육 강하",
+	["maki's spear"] = "마키의 창",
+	["mei mei's axe"] = "메이메이의 도끼",
+	["mei mei's great axe. as mei mei it changes her skills; anyone else gets two of its moves."] = "메이메이의 대형 도끼. 메이메이가 장착하면 기술이 바뀌고 다른 캐릭터는 기술 2개를 사용할 수 있습니다.",
+	["f  pendulum reaper"] = "F  진자 참격",
+	["h  reaper's hook"] = "H  사신의 갈고리",
+	["mouse sensitivity"] = "마우스 감도",
+	["music volume"] = "음악 음량",
+	["next"] = "다음",
+	["no weapon"] = "무기 없음",
+	["npcs about"] = "주변 NPC",
+	["nanami's hatchet"] = "나나미의 손도끼",
+	["no more respawns"] = "추가 생성을 중지합니다",
+	["nothing hurts you"] = "피해를 받지 않습니다",
+	["nullifies cursed techniques on contact. breaks domains."] = "닿은 술식을 무효화하고 영역을 파괴합니다.",
+	["f  heaven piercer"] = "F  하늘 관통",
+	["h  chain of a thousand miles"] = "H  천리 사슬",
+	["open red chest"] = "빨간 상자 열기",
+	["overtime"] = "시간외 노동",
+	["overtime worker"] = "시간외 근무자",
+	["open the menu"] = "메뉴 열기",
+	["pachinko ball"] = "파친코 구슬",
+	["patchwork's sewers"] = "패치워크의 하수도",
+	["pendulum reaper"] = "진자 참격",
+	["photo"] = "사진",
+	["piercing blood"] = "천혈",
+	["playing"] = "플레이 중",
+	["playtime"] = "플레이 시간",
+	["pro"] = "고급",
+	["punch"] = "주먹 공격",
+	["playful cloud"] = "유운",
+	["raid drop"] = "레이드 전리품",
+	["raid: gapers"] = "레이드: 큰입 개체",
+	["raid: grade 3 curse"] = "레이드: 3급 주령",
+	["raid: inmate tanks"] = "레이드: 중장 수감자",
+	["raid: inmates"] = "레이드: 수감자",
+	["raid: lump"] = "레이드: 덩어리",
+	["raid: lurchers"] = "레이드: 돌진 개체",
+	["raids"] = "레이드",
+	["rapid barrage"] = "고속 연타",
+	["rare"] = "희귀",
+	["ratio strike"] = "십획 타격",
+	["reaper's hook"] = "사신의 갈고리",
+	["red"] = "혁",
+	["red chest"] = "빨간 상자",
+	["redeem"] = "코드 사용",
+	["reset"] = "초기화",
+	["rewards"] = "보상",
+	["rising impact"] = "상승 타격",
+	["robux only"] = "Robux 전용",
+	["remove every dummy"] = "허수아비 모두 제거",
+	["right at your crosshair"] = "조준점 위치에 생성",
+	["salaryman nanami"] = "회사원 나나미",
+	["sandbox"] = "샌드박스",
+	["sandbox tools"] = "샌드박스 도구",
+	["schoolgirl mahito"] = "여학생 마히토",
+	["scorching grasp"] = "작열의 손아귀",
+	["self-embodiment of perfection"] = "자폐원돈과",
+	["settings"] = "설정",
+	["skins"] = "스킨",
+	["slicing exorcism"] = "참격 퇴마",
+	["small donation"] = "작은 후원",
+	["sorcerer killer"] = "술사 살해자",
+	["soul touch"] = "영혼 접촉",
+	["spawn a big wave"] = "대규모 적 생성",
+	["spawn fighter tanks"] = "중장 전투원 생성",
+	["spawn fighters"] = "전투원 생성",
+	["spawn npcs"] = "NPC 생성",
+	["spawn tanks"] = "중장 적 생성",
+	["spawn where aiming"] = "조준 위치에 생성",
+	["spiderweb"] = "거미줄",
+	["sprint"] = "달리기",
+	["stop new npcs"] = "NPC 추가 생성 중지",
+	["storage crate"] = "보관 상자",
+	["store"] = "상점",
+	["straw doll"] = "짚인형",
+	["subway doors"] = "지하철 문",
+	["supernova"] = "초신성",
+	["screen shake"] = "화면 흔들림",
+	["send them flying"] = "멀리 날려 보냅니다",
+	["speak, and it happens. four commands: blast away, don't move, plummet, twist."] = "말한 대로 이루어집니다. 날아가라, 움직이지 마, 떨어져라, 비틀려라의 네 명령을 사용합니다.",
+	["z  blast away"] = "Z  날아가라",
+	["x  don't move"] = "X  움직이지 마",
+	["c  plummet"] = "C  떨어져라",
+	["v  twist"] = "V  비틀려라",
+	["split soul katana"] = "석혼도",
+	["streets, canal, shops and the school"] = "거리, 운하, 상점과 학교",
+	["tap"] = "누르기",
+	["tap+hold"] = "누른 뒤 길게 누르기",
+	["teto nanami"] = "테토 나나미",
+	["the detention center"] = "소년원",
+	["the eldest brother"] = "맏형",
+	["the forest"] = "숲",
+	["the gambler"] = "도박사",
+	["the honored one"] = "천상천하 유아독존",
+	["the mercenary"] = "용병",
+	["the town"] = "도시",
+	["the village"] = "마을",
+	["throw"] = "던지기",
+	["tier"] = "등급",
+	["to release"] = "놓기",
+	["to transfigure   ·   hold"] = "개조하기   ·   길게 누르기",
+	["tools"] = "도구",
+	["top 10"] = "상위 10명",
+	["train summoning"] = "열차 소환",
+	["transfigured humans"] = "개조 인간",
+	["tutorial"] = "튜토리얼",
+	["tanks that fight back"] = "반격하는 중장 적",
+	["the fat one that slams"] = "내려찍는 거대 개체",
+	["the rare one"] = "희귀 개체",
+	["the thunder god's weapon. two skills."] = "뇌신의 무기. 기술 2개를 사용할 수 있습니다.",
+	["f  lightning strike"] = "F  낙뢰",
+	["h  thunder drum"] = "H  뇌고",
+	["they stand still"] = "가만히 서 있습니다",
+	["time of day"] = "시간대",
+	["unlock pro"] = "고급 기능 해금",
+	["vampire choso"] = "흡혈귀 쵸소",
+	["vip"] = "VIP",
+	["vip early access"] = "VIP 사전 이용",
+	["view bob"] = "이동 시 시점 흔들림",
+	["waiter mahito"] = "웨이터 마히토",
+	["weaker enemies (x0.6)  ·  normal rewards"] = "약한 적 (0.6배)  ·  일반 보상",
+	["weapon"] = "무기",
+	["weapons"] = "무기",
+	["what's inside"] = "구성품",
+	["work in progress"] = "개발 중",
+	["worm release"] = "벌레 방출",
+	["wooden houses in a forest valley, a river and three bridges"] = "숲속 계곡의 목조 주택, 강과 세 개의 다리",
+	["xp"] = "경험치",
+	["exp"] = "경험치",
+	["gold"] = "골드",
+	["luck"] = "행운",
+	["you are here"] = "현재 위치",
+	["young gojo"] = "어린 고죠",
+	["yuji mahito"] = "유지 마히토",
+	["zero gravity"] = "무중력",
+	["to close"] = "닫기",
+	["double xp from everything"] = "모든 경험치 2배",
+	["level up and unlock abilities twice as fast"] = "레벨 상승과 기술 해금 속도 2배",
+	["double coins from everything"] = "모든 코인 보상 2배",
+	["stacks with vip for 4x coins"] = "VIP와 중첩 시 코인 4배",
+	["double luck on raid chests"] = "레이드 상자 행운 2배",
+	["rarer loot comes up more"] = "희귀 전리품 등장 확률 증가",
+	["stacks with the follow buff"] = "팔로우 효과와 중첩 가능",
+	["early access to new characters"] = "새 캐릭터 사전 이용",
+	["2x coins"] = "코인 2배",
+	["2x kills"] = "처치 수 2배",
+	["every character unlocked"] = "모든 캐릭터 해금",
+	["including vip early access characters"] = "VIP 사전 이용 캐릭터 포함",
+	["every new character as it comes out"] = "출시되는 새 캐릭터 이용 가능",
+	["recolour your techniques"] = "술식 색상 변경",
+	["9 cursed energy colours"] = "주력 색상 9종",
+	["sandbox tools pro"] = "고급 샌드박스 도구",
+	["spawn fighters, tanks and huge waves"] = "전투원, 중장 적과 대규모 적 생성",
+	["god mode and zero gravity"] = "무적 모드와 무중력",
+	["launch or knock down every npc"] = "모든 NPC를 날리거나 넘어뜨리기",
+	["the cursed speech megaphone"] = "주언 확성기",
+	["four spoken commands"] = "주언 명령 4개",
+	["blast away, don't move, plummet, twist"] = "날아가라, 움직이지 마, 떨어져라, 비틀려라",
+	["the thunder god's weapon"] = "뇌신의 무기",
+	["two lightning skills"] = "번개 기술 2개",
+	["♥  donate"] = "♥  후원",
+	["♥ donate"] = "♥ 후원",
+	["♥  support the game"] = "♥  게임 후원",
+	["on"] = "켜짐",
+	["off"] = "꺼짐",
+	["yes"] = "예",
+	["no"] = "아니요",
+	["close"] = "닫기",
+	["back"] = "뒤로",
+	["cancel"] = "취소",
+	["confirm"] = "확인",
+	["loading"] = "불러오는 중",
+	["play"] = "플레이",
+	["equip"] = "장착",
+	["unequip"] = "장착 해제",
+	["common"] = "일반",
+	["uncommon"] = "고급",
+	["legendary"] = "전설",
+	["mythic"] = "신화",
+}
+
+local updated = {
+	["(not available here)"] = "(이곳에서는 이용 불가)",
+	["(this raid's boss: boosted here)"] = "(이 레이드 보스: 획득 확률 증가)",
+	["10% from a world boss  -  vip: every time"] = "월드 보스에서 10% 확률 · VIP는 항상 획득",
+	["3   blood daggers (z x c v become their skills)"] = "3   혈인 장착 (Z X C V가 전용 기술로 전환)",
+	["30% from a world boss"] = "월드 보스에서 30% 확률로 획득",
+	["60% from a world boss"] = "월드 보스에서 60% 확률로 획득",
+	["a  first-person  sorcery  sandbox"] = "1인칭 주술 샌드박스",
+	["a raid boss will appear in town"] = "도시에 레이드 보스가 출현합니다",
+	["a world boss"] = "월드 보스",
+	["accent"] = "강조 색상",
+	["active"] = "적용 중",
+	["all done!"] = "모두 완료!",
+	["axe"] = "도끼",
+	["b   dash"] = "B   대시",
+	["barrage"] = "연속 참격",
+	["beat a world boss in town for a chest: 60% common, 30% blue, 10% red. vip always gets a red one."] = "도시의 월드 보스를 처치하면 일반 상자 60%, 파란 상자 30%, 빨간 상자 10% 확률로 획득합니다. VIP는 항상 빨간 상자를 받습니다.",
+	["best friend"] = "토도 아오이",
+	["black flash"] = "흑섬",
+	["blackwing execution"] = "강하",
+	["blast away"] = "날아가라",
+	["blood edge"] = "혈인",
+	["blood grab"] = "포획",
+	["blood spray"] = "혈액 분사",
+	["blue"] = "창",
+	["body repel"] = "다중혼·발체",
+	["boogie woogie"] = "불의유희",
+	["boss"] = "보스",
+	["boss  patchwork"] = "보스  마히토",
+	["boss  the relic eater"] = "보스  손가락 주령",
+	["boss in town now!"] = "도시에 보스가 출현했습니다!",
+	["buffs"] = "강화 효과",
+	["buy"] = "구매",
+	["card"] = "카드",
+	["chain of a thousand miles"] = "만리의 쇠사슬",
+	["chain supernova"] = "초신성·연쇄",
+	["chain whip"] = "사슬 채찍",
+	["challenges"] = "도전 과제",
+	["character:"] = "캐릭터:",
+	["charging"] = "차징 중",
+	["chest drop"] = "상자 획득",
+	["chests"] = "상자",
+	["choso"] = "쵸소",
+	["claim!"] = "받기!",
+	["claimed"] = "수령 완료",
+	["cleave"] = "팔",
+	["click to continue"] = "눌러서 계속",
+	["coffin of the iron mountain"] = "개관철위산",
+	["collapse"] = "와락와락",
+	["common chest"] = "일반 상자",
+	["convergence"] = "백렴",
+	["convergence overdrive"] = "백렴·강화",
+	["couldn't do that"] = "요청을 처리하지 못했습니다",
+	["couldn't open the favorite prompt - press the ★ on the game's page, then try again."] = "즐겨찾기 창을 열지 못했습니다. 게임 페이지의 ★를 누른 뒤 다시 시도하세요.",
+	["counter"] = "반격",
+	["counter - take a hit now to strike back"] = "반격 · 지금 공격을 받으면 되받아칩니다",
+	["create"] = "만들기",
+	["credits"] = "제작진",
+	["crimson butcher"] = "혈인·강화 연격",
+	["crimson cyclone"] = "예불·선회",
+	["crimson eruption"] = "혈액 분출",
+	["curse"] = "주령",
+	["cursed king"] = "료멘 스쿠나",
+	["cursed shrine"] = "복마어주자",
+	["cursed speech"] = "주언",
+	["cursed speech megaphone"] = "주언 확성기",
+	["curses"] = "주령",
+	["daily"] = "일일",
+	["dark"] = "어두움",
+	["debree break"] = "와락와락",
+	["default"] = "기본값",
+	["disaster flames"] = "분화",
+	["dismantle"] = "해",
+	["dodged"] = "회피",
+	["domain clash"] = "영역 대결",
+	["domain expansion"] = "영역전개",
+	["don't move"] = "움직이지 마",
+	["done"] = "완료",
+	["ember insects"] = "화력충",
+	["empowered"] = "강화 중",
+	["ended"] = "종료됨",
+	["feather mirage"] = "깃털 환영",
+	["fighters"] = "전투원",
+	["final fuga"] = "푸가·최종 출력",
+	["finding a server..."] = "서버를 찾는 중...",
+	["flame arrow"] = "푸가",
+	["flip cleave"] = "팔·회전 참격",
+	["flowing red scale"] = "적린약동",
+	["flowing red scale is already on"] = "적린약동이 이미 적용 중입니다",
+	["flowing red scale: stack"] = "적린약동·재",
+	["follow warsents on roblox"] = "Roblox에서 Warsents를 팔로우하세요",
+	["free  buffs"] = "무료 강화 효과",
+	["free coins"] = "무료 코인",
+	["frost calm"] = "상응",
+	["fuga"] = "푸가",
+	["full purple"] = "최대 출력 허식 「자」",
+	["full — release"] = "최대 충전 · 놓으세요",
+	["g   empowered kit (blood bar past the mark)"] = "G   술식 강화 (혈액 게이지가 표시선 이상일 때)",
+	["gamepass"] = "게임 패스",
+	["get pass"] = "패스 구매",
+	["gojo"] = "고죠",
+	["grade 1"] = "1급",
+	["grade 2"] = "2급",
+	["grade 3"] = "3급",
+	["grade 4"] = "4급",
+	["grey"] = "회색",
+	["grey: beat the raid.  blue: finish with 2+ stars (die once at most).  red: vip, or a chest from a code.  medium and hard, the 2x luck pass and the follow buff raise everything above common. already own everything in a tier? you get the common reward instead."] = "회색 상자: 레이드 클리어. 파란 상자: 별 2개 이상으로 클리어(사망 1회 이하). 빨간 상자: VIP 또는 코드 보상. 보통·어려움 난이도, 행운 2배 패스와 팔로우 효과는 희귀 등급 이상 확률을 높입니다. 해당 등급을 모두 보유했다면 일반 보상으로 대체됩니다.",
+	["grow"] = "크기 증가",
+	["hairpin"] = "비녀",
+	["hakari"] = "하카리",
+	["hand drill"] = "천공",
+	["haymaker"] = "강타",
+	["heaven piercer"] = "천역모·관통",
+	["heavenly restriction"] = "천여주박",
+	["heavy shot"] = "천혈·단발",
+	["heavy slash"] = "강격",
+	["heavy throw"] = "강화 투척",
+	["hold to grow"] = "길게 눌러 크기 증가",
+	["hold:"] = "길게 누르기:",
+	["hollow nuke"] = "무제한의 「자」",
+	["hollow purple"] = "허식 「자」",
+	["hothead"] = "죠고",
+	["ice fall"] = "직폭",
+	["ice formation"] = "빙응주법",
+	["ice servant"] = "우라우메",
+	["idle death gamble"] = "좌살박도",
+	["inferno slam"] = "내려찍기",
+	["infinite void"] = "무량공처",
+	["infinity"] = "무하한",
+	["instant spirit body of distorted killing"] = "편살즉령체",
+	["inverted spear of heaven"] = "천역모",
+	["jackpot"] = "대박",
+	["jogo"] = "죠고",
+	["join"] = "참가",
+	["join mine"] = "내 서버 참가",
+	["jump into a server with anyone online"] = "접속 중인 플레이어들과 함께 입장합니다",
+	["kamutoke"] = "카무토케",
+	["kayna jogo"] = "카이나 죠고",
+	["l1   throw"] = "L1   던지기",
+	["l2 + d-pad down   reset everything"] = "L2 + 방향키 아래   전체 초기화",
+	["l2 + d-pad left / right   gifts / tools"] = "L2 + 방향키 왼쪽 / 오른쪽   선물 / 도구",
+	["l3   sprint"] = "L3   달리기",
+	["label"] = "",
+	["lava guava jogo"] = "라바 구아바 죠고",
+	["leaderboards only work in the live game (not in studio)"] = "순위표는 실제 게임 서버에서만 작동합니다",
+	["legendary chest"] = "전설 상자",
+	["level"] = "레벨",
+	["level up"] = "레벨 상승",
+	["lightning strike"] = "카무토케·낙뢰",
+	["liking and following can't be checked by roblox - please really do it, it helps the game a lot!"] = "Roblox에서는 좋아요와 팔로우 여부를 확인할 수 없습니다. 직접 눌러 게임을 응원해 주세요!",
+	["lmb"] = "마우스 왼쪽",
+	["lmb   punch  /  grab (hold)"] = "마우스 왼쪽   주먹 공격 / 잡기 (길게 누르기)",
+	["locked"] = "잠김",
+	["m   leave the raid"] = "M   레이드 나가기",
+	["mahito"] = "마히토",
+	["mahoraga"] = "마허라",
+	["make one and share its code with friends"] = "서버를 만들고 친구에게 코드를 공유하세요",
+	["making your server..."] = "서버를 만드는 중...",
+	["malevolent shrine"] = "복마어주자",
+	["manga"] = "원작 만화",
+	["manga jogo"] = "원작 만화 죠고",
+	["manga skin:"] = "원작 만화 스킨:",
+	["manipulator"] = "마히토",
+	["max blue"] = "최대 출력 「창」",
+	["maximum meteor"] = "극번 「운」",
+	["maximum: meteor"] = "극번 「운」",
+	["mei mei"] = "메이메이",
+	["menu"] = "메뉴",
+	["mereoleona jogo"] = "메레오레오나 죠고",
+	["multiplayer"] = "멀티플레이",
+	["multiplayer isn't available right now"] = "지금은 멀티플레이를 이용할 수 없습니다",
+	["murder of crows"] = "버드 스트라이크",
+	["murderous descent"] = "강하",
+	["nanami"] = "나나미",
+	["nanami kento"] = "나나미 켄토",
+	["nanami's hatchet"] = "나나미의 둔도",
+	["needs the private servers pass"] = "비공개 서버 패스가 필요합니다",
+	["new character"] = "새 캐릭터",
+	["new character:"] = "새 캐릭터:",
+	["new map"] = "새 맵",
+	["new skin:"] = "새 스킨:",
+	["new weapon"] = "새 무기",
+	["new weapon:"] = "새 무기:",
+	["new:"] = "신규:",
+	["next curse in"] = "다음 주령 출현까지",
+	["no curses roam the town"] = "도시에 출현한 주령이 없습니다",
+	["nobara"] = "노바라",
+	["none yet"] = "아직 없음",
+	["normal enemies"] = "일반 적",
+	["not saving"] = "저장되지 않음",
+	["one reward from every chest you open at the end of the raid. chances shown for"] = "레이드 종료 후 여는 상자마다 보상 1개를 받습니다. 표시된 확률 기준:",
+	["one tap - roblox asks you to confirm"] = "누르면 Roblox 확인 창이 표시됩니다",
+	["one time"] = "일회성",
+	["only"] = "전용",
+	["open"] = "열기",
+	["open it in menu > chests"] = "메뉴 > 상자에서 열 수 있습니다",
+	["open tools"] = "도구 열기",
+	["overtime"] = "시간외 노동",
+	["overtime breaker"] = "시간외 노동·파쇄",
+	["overtime is already on"] = "시간외 노동이 이미 적용 중입니다",
+	["overtime worker"] = "나나미 켄토",
+	["owned"] = "보유 중",
+	["pachinko ball"] = "좌살박도·구슬",
+	["passes"] = "게임 패스",
+	["patchwork"] = "마히토",
+	["patchwork's sewers"] = "마히토의 하수도",
+	["pendulum reaper"] = "진자 베기",
+	["photo mode"] = "사진 모드",
+	["pick a weapon in the menu (m)"] = "메뉴(M)에서 무기를 선택하세요",
+	["piercing blood"] = "천혈",
+	["piercing blood (z) and blood edge (c): click for one move, hold for another"] = "천혈(Z)과 혈인(C)은 짧게 누르기와 길게 누르기로 다른 기술을 사용합니다",
+	["pixel jogo"] = "픽셀 죠고",
+	["play on a new day to get your reward"] = "다음 날 접속해 보상을 받으세요",
+	["play the sandbox with other people"] = "다른 플레이어와 샌드박스를 즐기세요",
+	["playful cloud"] = "유운",
+	["plummet"] = "떨어져라",
+	["press g to empower"] = "G 키로 술식 강화",
+	["press r"] = "R 키 누르기",
+	["press the 👍 on the game's page (under its play button), then come back and press claim."] = "게임 페이지의 플레이 버튼 아래 👍를 누르고 돌아와서 받기를 누르세요.",
+	["private server"] = "비공개 서버",
+	["private servers are coming soon"] = "비공개 서버가 곧 추가됩니다",
+	["private servers are coming soon!"] = "비공개 서버가 곧 추가됩니다!",
+	["public server"] = "공개 서버",
+	["purchased!"] = "구매 완료!",
+	["pvp"] = "플레이어 대전",
+	["r1   kick"] = "R1   발차기",
+	["r1 / b   push / pull while grabbing"] = "R1 / B   잡은 상태에서 밀기 / 당기기",
+	["r2   punch  /  grab (hold)"] = "R2   주먹 공격 / 잡기 (길게 누르기)",
+	["rapid barrage"] = "연속 타격",
+	["ratio cleave"] = "참격",
+	["ratio split"] = "분할",
+	["ratio strike"] = "십획주법",
+	["raven's reprisal"] = "반격",
+	["reaper's hook"] = "갈고리 베기",
+	["red"] = "혁",
+	["redeem  a  code"] = "코드 사용",
+	["release"] = "놓기",
+	["reset the town"] = "도시 초기화",
+	["reset the town?"] = "도시를 초기화할까요?",
+	["resonance"] = "공명",
+	["reversal red"] = "혁",
+	["rising impact"] = "올려치기",
+	["rmb"] = "마우스 오른쪽",
+	["roll"] = "굴러가기",
+	["sale"] = "할인",
+	["sanguine barrage"] = "연속 타격",
+	["scorching grasp"] = "장타",
+	["self embodiment of perfection"] = "자폐원돈과",
+	["self-embodiment of perfection"] = "자폐원돈과",
+	["semi-grade 1"] = "준1급",
+	["semi-grade 2"] = "준2급",
+	["server code"] = "서버 코드",
+	["sfx"] = "효과음",
+	["share it - anyone with it can join"] = "코드를 가진 누구나 참가할 수 있습니다",
+	["shrine"] = "복마어주자",
+	["simple domain"] = "간이 영역",
+	["skin:"] = "스킨:",
+	["skip"] = "건너뛰기",
+	["slashes"] = "혈인·연속 참격",
+	["slicing exorcism"] = "예불",
+	["something went wrong - try again"] = "문제가 발생했습니다. 다시 시도하세요",
+	["soon"] = "준비 중",
+	["sorcerer killer"] = "후시구로 토우지",
+	["soul touch"] = "무위전변",
+	["spam"] = "연속 입력",
+	["special grade"] = "특급",
+	["special weapon:"] = "특수 주구:",
+	["spiderweb"] = "팔·거미줄",
+	["split soul katana"] = "석혼도",
+	["stop grade 3 curses"] = "3급 주령 저지",
+	["storage crate"] = "상자 투척",
+	["straw doll"] = "쿠기사키 노바라",
+	["straw doll technique"] = "추령주법",
+	["subway doors"] = "좌살박도·문",
+	["sukuna"] = "스쿠나",
+	["supernova"] = "초신성",
+	["support the game - every buff stays with you forever"] = "게임을 응원하면 강화 효과가 영구 적용됩니다",
+	["sure hit"] = "필중",
+	["swing"] = "휘두르기",
+	["t h e   h o n o r e d   o n e"] = "고죠 사토루",
+	["tank"] = "중장 적",
+	["tap here"] = "여기를 누르세요",
+	["thanks for the favorite! 1.5x exp is on."] = "즐겨찾기 감사합니다! 경험치 1.5배가 적용됐습니다.",
+	["the eldest brother"] = "쵸소",
+	["the favorite didn't go through - try again any time."] = "즐겨찾기가 완료되지 않았습니다. 다시 시도하세요.",
+	["the gambler"] = "하카리 킨지",
+	["the honored one"] = "고죠 사토루",
+	["the jackpot is still running"] = "대박 효과가 아직 지속 중입니다",
+	["the mercenary"] = "메이메이",
+	["the relic eater"] = "손가락 주령",
+	["thunder drum"] = "카무토케·뇌격",
+	["timing"] = "타이밍",
+	["tip: these skills have two versions - tap the key or hold it"] = "도움말: 이 기술들은 짧게 누르거나 길게 눌러 두 가지 방식으로 사용합니다",
+	["to reset everything"] = "전체 초기화",
+	["todo"] = "토도",
+	["toji"] = "토우지",
+	["train summoning"] = "좌살박도·열차",
+	["twin blood severance"] = "혈인·쌍참",
+	["twist"] = "비틀려라",
+	["type in a server code to join it"] = "서버 코드를 입력해 참가하세요",
+	["unique"] = "고유",
+	["update"] = "업데이트",
+	["uraume"] = "우라우메",
+	["vfx"] = "시각 효과",
+	["vip: red chest guaranteed  -"] = "VIP: 빨간 상자 확정 ·",
+	["weapon:"] = "주구:",
+	["what's  new"] = "업데이트 소식",
+	["white"] = "흰색",
+	["wind burst"] = "주력 방출",
+	["world boss defeated"] = "월드 보스 처치 완료",
+	["worm release"] = "개조 인간 방출",
+	["x slash"] = "석혼도·교차 베기",
+	["y   spin the dagger (daggers out)"] = "Y   혈인 회전 (장착 중)",
+	["you got a"] = "획득한 보상",
+	["your code:"] = "내 서버 코드:",
+	["your server"] = "내 서버",
+	["⚠  the map is wrecked"] = "맵이 파괴되었습니다",
+}
+for key, value in pairs(updated) do dictionary[key] = value end
+
+local refinements = {
+	["all claimed"] = "모두 수령 완료",
+	["beat act"] = "장을 클리어하세요",
+	["boss in town now!"] = "도시에 보스 출현!",
+	["c  v   abilities"] = "C  V   술식",
+	["can only be used in overtime"] = "시간외 노동 중에만 사용 가능",
+	["chest"] = "상자",
+	["claimed"] = "수령 완료",
+	["click"] = "짧게 누르기",
+	["corpses"] = "시체",
+	["counter"] = "반격",
+	["cursed energy"] = "주력",
+	["d-pad"] = "방향키",
+	["defeated"] = "처치 완료",
+	["down"] = "아래",
+	["drops"] = "전리품",
+	["ends in"] = "종료까지",
+	["enemies"] = "적",
+	["f  heaven piercer"] = "F  천역모·관통",
+	["f  lightning strike"] = "F  카무토케·낙뢰",
+	["f  pendulum reaper"] = "F  진자 베기",
+	["f  ratio cleave"] = "F  참격",
+	["f  x slash"] = "F  석혼도·교차 베기",
+	["first"] = "먼저",
+	["fists / grab / weapon"] = "주먹 / 잡기 / 주구",
+	["follow"] = "팔로우",
+	["full"] = "최대 충전",
+	["g   spiderweb"] = "G   팔·거미줄",
+	["get your"] = "받기",
+	["grade"] = "등급",
+	["grow"] = "크기 증가",
+	["h  chain of a thousand miles"] = "H  만리의 쇠사슬",
+	["h  overtime breaker"] = "H  시간외 노동·파쇄",
+	["h  reaper's hook"] = "H  갈고리 베기",
+	["h  thunder drum"] = "H  카무토케·뇌격",
+	["health & damage"] = "체력 및 피해량",
+	["hold for a barrage"] = "길게 눌러 연속 참격",
+	["hold for the big one"] = "길게 눌러 강화 기술 사용",
+	["hold to grow"] = "길게 눌러 크기 증가",
+	["hp"] = "체력",
+	["hud"] = "상태 표시",
+	["is on."] = "효과가 적용됐습니다.",
+	["left"] = "남음",
+	["left / right"] = "왼쪽 / 오른쪽",
+	["limited"] = "한정",
+	["loading..."] = "불러오는 중...",
+	["loot luck"] = "전리품 행운",
+	["lv"] = "레벨",
+	["menu"] = "메뉴",
+	["new code:"] = "새 코드:",
+	["new skin:"] = "새 스킨:",
+	["new weapon:"] = "새 주구:",
+	["normal rewards"] = "일반 보상",
+	["photo mode"] = "사진 모드",
+	["press"] = "누르기",
+	["push / pull while grabbing"] = "잡은 상태에서 밀기 / 당기기",
+	["reset everything"] = "전체 초기화",
+	["rewards"] = "보상",
+	["semi-grade"] = "준급",
+	["t   flip cleave (aim at someone)"] = "T   팔·회전 참격 (대상을 조준)",
+	["thank you!"] = "감사합니다!",
+	["the dev"] = "개발자",
+	["to open"] = "개 열기 가능",
+	["to reset everything"] = "전체 초기화",
+	["to transfigure"] = "개조하기",
+	["today"] = "오늘",
+	["unlocked"] = "해금됨",
+	["unlocked from a gift"] = "선물로 해금",
+	["up"] = "위",
+	["was"] = "기존 가격",
+	["weaker enemies"] = "약한 적",
+	["x   dismantle (aim at someone)"] = "X   해 (대상을 조준)",
+	["xp"] = "경험치",
+	["your code:"] = "내 서버 코드:",
+	["your server"] = "내 서버",
+	["z   cleave (hold for a barrage)"] = "Z   팔 (길게 누르면 연속 참격)",
+}
+for key, value in pairs(refinements) do dictionary[key] = value end
+
+local active = true
+local state = {Active = true, Changed = 0, Dictionary = dictionary, Version = "20261203-02"}
+local entries, connections, protected = {}, {}, {}
+
+local function protectPlayer(p)
+	protected[p.Name:lower()] = true
+	protected[p.DisplayName:lower()] = true
+end
+
+for _, p in ipairs(players:GetPlayers()) do protectPlayer(p) end
+connections[#connections + 1] = players.PlayerAdded:Connect(protectPlayer)
+
+local phrases = {}
+for key, value in pairs(dictionary) do
+	if (#key >= 3 or key == "xp" or key == "hp" or key == "lv") and key:find("%a") and key ~= value:lower() then phrases[#phrases + 1] = {key = key, value = value} end
+end
+table.sort(phrases, function(a, b) if #a.key == #b.key then return a.key < b.key end; return #a.key > #b.key end)
+local phraseBuckets = {}
+for _, phrase in ipairs(phrases) do
+	local key = phrase.key:sub(1, 1)
+	phraseBuckets[key] = phraseBuckets[key] or {}
+	phraseBuckets[key][#phraseBuckets[key] + 1] = phrase
+end
+local function translatePhrases(text)
+	local output, lower, i = {}, text:lower(), 1
+	while i <= #text do
+		local matched = false
+		local previous = i > 1 and text:sub(i - 1, i - 1) or ""
+		if not previous:match("[%w_]") then
+			for _, phrase in ipairs(phraseBuckets[lower:sub(i, i)] or {}) do
+				local finish = i + #phrase.key - 1
+				if lower:sub(i, finish) == phrase.key and not text:sub(finish + 1, finish + 1):match("[%w_]") then
+					output[#output + 1] = phrase.value
+					i, matched = finish + 1, true
+					break
+				end
+			end
+		end
+		if not matched then output[#output + 1] = text:sub(i, i); i = i + 1 end
+	end
+	return table.concat(output)
+end
+
+local function translateLine(text)
+	local leading, body, trailing = text:match("^(%s*)(.-)(%s*)$")
+	if body == "" or protected[body:lower()] then return text end
+	local direct = dictionary[body:lower()]
+	if direct then return leading .. direct .. trailing end
+	if body:find("https?://") or body:match("^@[%w_]+$") then return text end
+
+
+	local lower = body:lower()
+	local authorName = body:match("^[Ss][Kk][Ii][Nn] [Bb][Yy] (.+)$")
+	if authorName then return leading .. "스킨 제작: " .. authorName .. trailing end
+	local mins, secs = lower:match("^next boss in (%d+):(%d+)$")
+	if mins then return leading .. "다음 보스까지 " .. mins .. "분 " .. secs .. "초" .. trailing end
+	local count, kind = lower:match("^you have (%d+) (%a+) chests? to open$")
+	if count then local kinds = {red = "빨간", blue = "파란", grey = "회색", common = "일반"}; return leading .. "열 수 있는 " .. (kinds[kind] or kind) .. " 상자: " .. count .. "개" .. trailing end
+	local percent = lower:match("^(%d+)%% from a world boss$")
+	if percent then return leading .. "월드 보스에서 " .. percent .. "% 확률로 획득" .. trailing end
+	local grade = lower:match("^semi%-grade (%d+)$")
+	if grade then return leading .. "준" .. grade .. "급" .. trailing end
+	local technique, level = body:match("^(.-) unlocks at level (%d+)$")
+	if technique then return leading .. translateLine(technique) .. " · 레벨 " .. level .. "에 해금" .. trailing end
+	local name = body:match("^(.-) IS IN TOWN NOW!$")
+	if name then return leading .. translateLine(name) .. " · 도시에 출현!" .. trailing end
+	name = body:match("^(.-) is in town%. Resetting sends it away %- and nobody gets its rewards%.$")
+	if name then return leading .. translateLine(name) .. "가 도시에 있습니다. 초기화하면 사라지고 아무도 보상을 받지 못합니다." .. trailing end
+	name = body:match("^(.-) can only be used in Overtime$")
+	if name then return leading .. translateLine(name) .. " · 시간외 노동 중에만 사용할 수 있습니다" .. trailing end
+	name = body:match("^(.-) needs her axe out %(press 3%)$")
+	if name then return leading .. translateLine(name) .. " · 도끼를 장착하세요 (3 키)" .. trailing end
+	local h, m = lower:match("^new in (%d+)h (%d+)m$")
+	if h then return leading .. h .. "시간 " .. m .. "분 뒤 갱신" .. trailing end
+	local duration, asCharacter = lower:match("^(%d+) min as (.+)$")
+	if duration then return leading .. translateLine(asCharacter) .. " " .. duration .. "분 이용" .. trailing end
+	local a, b = lower:match("^(%d+) / (%d+) claimed$")
+	if a then return leading .. a .. " / " .. b .. " 수령 완료" .. trailing end
+	local number = body:match("^x([%d%.]+)%s+[Xx][Pp]$")
+	if number then return leading .. "경험치 " .. number .. "배" .. trailing end
+
+	local result = body
+	local bullet, content = body:match("^(•%s*)(.+)$")
+	if bullet then return leading .. bullet .. translateLine(content) .. trailing end
+	local title, author = body:match("^(.-)%s*/%s*skin by (.+)$")
+	if title then
+		local pieces = {}
+		for piece in title:gmatch("[^/]+") do pieces[#pieces + 1] = translateLine(piece) end
+		return leading .. table.concat(pieces, " / ") .. " / 스킨: " .. author .. trailing
+	end
+	local code = body:match("^NEW CODE:%s*(.+)$")
+	if code then return leading .. "새 코드: " .. code .. trailing end
+
+	local n, rest = body:match("^[Ll][Ee][Vv][Ee][Ll]%s+(%d+)(.*)$")
+	if not n then n, rest = body:match("^[Ll][Vv]%.?%s*(%d+)(.*)$") end
+	if n then return leading .. "레벨 " .. n .. translatePhrases(rest) .. trailing end
+	n = body:match("^DAY%s+(%d+)$")
+	if n then return leading .. n .. "일차" .. trailing end
+	n = body:match("^ACT%s+(%d+)$")
+	if n then return leading .. n .. "장" .. trailing end
+	n = body:match("^GRADE%s+(%d+)$")
+	if n then return leading .. n .. "급" .. trailing end
+	local step, total = body:match("^STEP%s+(%d+)%s+OF%s+(%d+)$")
+	if step then return leading .. total .. "단계 중 " .. step .. "단계" .. trailing end
+	n = body:match("^IN%s+(%d+)%s+MIN$")
+	if n then return leading .. n .. "분 후" .. trailing end
+	n = body:match("^(%d+)%s+MIN PLAYED TODAY$")
+	if n then return leading .. "오늘 " .. n .. "분 플레이" .. trailing end
+	local days, bonus = body:match("^(%d+) days? in a row%s*•%s*come back tomorrow for ([+%d,]+)$")
+	if days then return leading .. days .. "일 연속 접속  •  내일 접속 시 " .. bonus .. trailing end
+	local current, maximum = body:match("^(%d+)%s*/%s*(%d+)%s+today$")
+	if current then return leading .. "오늘 " .. current .. " / " .. maximum .. trailing end
+	n = body:match("^YOU HAVE (%d+) RED CHESTS FROM A CODE$")
+	if n then return leading .. "코드로 받은 빨간 상자: " .. n .. "개" .. trailing end
+	local donated = body:match("^YOU'VE DONATED%s+(.+)$")
+	if donated then return leading .. "내 후원 금액  " .. donated .. trailing end
+	local amount, needed = body:match("^(.-)%s*%(need ([%d,]+)%)$")
+	if amount then return leading .. translatePhrases(amount) .. " (" .. needed .. " 부족)" .. trailing end
+
+	local hold = body:match("^HOLD:%s*(.+)$")
+	if hold then return leading .. "길게 누르기: " .. translateLine(hold) .. trailing end
+	n = body:match("^(%d+) Red chests? %(open them in the RAIDS tab%)$")
+	if n then return leading .. "빨간 상자 " .. n .. "개 (레이드 탭에서 열기)" .. trailing end
+	n = body:match("^(%d+) Red chests?$")
+	if n then return leading .. "빨간 상자 " .. n .. "개" .. trailing end
+	n = body:match("^(%d+) big ones$")
+	if n then return leading .. "대형 개체 " .. n .. "마리" .. trailing end
+	n = body:match("^(%d+) four%-legged ones$")
+	if n then return leading .. "네 발 개체 " .. n .. "마리" .. trailing end
+	n = body:match("^(%d+) tall clawing ones$")
+	if n then return leading .. "긴 발톱 개체 " .. n .. "마리" .. trailing end
+	n = body:match("^(%d+) cursed inmates$")
+	if n then return leading .. "저주받은 수감자 " .. n .. "명" .. trailing end
+	n = body:match("^(%d+) WAVES AN AREA$")
+	if n then return leading .. "구역당 " .. n .. "차례 공격" .. trailing end
+	n = body:match("^(%d+) hours?$")
+	if n then return leading .. n .. "시간" .. trailing end
+	n = body:match("^(%d+) minutes?$")
+	if n then return leading .. n .. "분" .. trailing end
+	local hours, minutes = body:match("^(%d+)h%s+(%d+)m$")
+	if hours then return leading .. hours .. "시간 " .. minutes .. "분" .. trailing end
+
+	local multiplier, resource = body:match("^(%d+)x%s+([%a]+)$")
+	if not multiplier then multiplier, resource = body:match("^x(%d+)%s+([%a]+)$") end
+	if multiplier and dictionary[resource:lower()] then
+		return leading .. dictionary[resource:lower()] .. " " .. multiplier .. "배" .. trailing
+	end
+	result = translatePhrases(result)
+	return leading .. result .. trailing
+end
+
+local function translatePlain(text)
+	return (text:gsub("[^\r\n]+", translateLine))
+end
+
+local richTags = {b = true, i = true, u = true, s = true, font = true, stroke = true, br = true, uppercase = true, smallcaps = true}
+local function translate(text, rich)
+	if not rich then return translatePlain(text) end
+	local output, pos = {}, 1
+	while pos <= #text do
+		local first, last = text:find("<[^>]+>", pos)
+		if not first then
+			output[#output + 1] = translatePlain(text:sub(pos))
+			break
+		end
+		output[#output + 1] = translatePlain(text:sub(pos, first - 1))
+		local tag = text:sub(first, last)
+		local tagName = tag:match("^</?([%a]+)[%s/>]")
+		output[#output + 1] = tagName and richTags[tagName:lower()] and tag or translatePlain(tag)
+		pos = last + 1
+	end
+	return table.concat(output)
+end
+
+state.Translate = translate
+
+local excluded = {chat = true, experiencechat = true, bubblechat = true, bubblechatgui = true, textchatservice = true}
+local function inScope(object)
+	if not object:IsDescendantOf(root) then return false end
+	local ancestor = object
+	while ancestor and ancestor ~= root do
+		if excluded[ancestor.Name:lower()] then return false end
+		ancestor = ancestor.Parent
+	end
+	return true
+end
+
+local function forget(object, restore)
+	local entry = entries[object]
+	if not entry then return end
+	entries[object] = nil
+	for _, connection in ipairs(entry.connections) do connection:Disconnect() end
+	if restore and entry.last then
+		pcall(function()
+			if object[entry.property] == entry.last then object[entry.property] = entry.source end
+		end)
+	end
+end
+
+local function bind(object)
+	if not active or entries[object] or not inScope(object) then return end
+	local property
+	if object:IsA("TextBox") then
+		property = "PlaceholderText"
+	elseif object:IsA("TextLabel") or object:IsA("TextButton") then
+		property = "Text"
+	else
+		return
+	end
+	local entry = {property = property, connections = {}, busy = false, pending = false}
+	entries[object] = entry
+	local function update(force)
+		if not active or entries[object] ~= entry or entry.busy then return end
+		local current = object[property]
+		if current == entry.last then
+			if not force then return end
+			current = entry.source
+		end
+		entry.source = current
+		local translated = translate(current, property == "Text" and object.RichText)
+		if translated == current then entry.last = nil; return end
+		entry.busy = true
+		local ok = pcall(function() object[property] = translated end)
+		entry.busy = false
+		if ok then entry.last = translated; state.Changed = state.Changed + 1 end
+	end
+	local function schedule(force)
+		if entry.busy then return end
+		entry.force = entry.force or force
+		if entry.pending then return end
+		entry.pending = true
+		task.defer(function()
+			local requested = entry.force
+			entry.pending, entry.force = false, false
+			if active and entries[object] == entry then
+				if inScope(object) then update(requested) else forget(object, true) end
+			end
+		end)
+	end
+	entry.connections[#entry.connections + 1] = object:GetPropertyChangedSignal(property):Connect(function() schedule(false) end)
+	if property == "Text" then
+		entry.connections[#entry.connections + 1] = object:GetPropertyChangedSignal("RichText"):Connect(function() schedule(true) end)
+	end
+	entry.connections[#entry.connections + 1] = object.Destroying:Connect(function() forget(object, false) end)
+	update(false)
+end
+
+function state.Stop(restore)
+	if not active then return end
+	active, state.Active = false, false
+	for _, connection in ipairs(connections) do connection:Disconnect() end
+	local objects = {}
+	for object in pairs(entries) do objects[#objects + 1] = object end
+	for _, object in ipairs(objects) do forget(object, restore ~= false) end
+	if env.KoreanGameTranslation == state then env.KoreanGameTranslation = nil end
+end
+
+connections[#connections + 1] = root.DescendantAdded:Connect(bind)
+connections[#connections + 1] = root.DescendantRemoving:Connect(function(object) forget(object, true) end)
+connections[#connections + 1] = root.Destroying:Connect(function() state.Stop(false) end)
+env.KoreanGameTranslation = state
+for _, object in ipairs(root:GetDescendants()) do bind(object) end
+return state
